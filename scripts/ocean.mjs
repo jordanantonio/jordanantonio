@@ -2,13 +2,21 @@
 // Full-bleed tiled ASCII mosaic ocean scene (inspired by unvalley/ascii-sky) with
 // luminous white ASCII dolphins circling underwater in a seamless CSS-animated SVG.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ASSETS = join(ROOT, "assets");
 mkdirSync(ASSETS, { recursive: true });
+
+// Remove previous ocean-*.svg files so hashed filenames don't pile up
+for (const file of readdirSync(ASSETS)) {
+  if (/^ocean-(light|dark)(\.[0-9a-f]+)?\.svg$/.test(file)) {
+    unlinkSync(join(ASSETS, file));
+  }
+}
 
 // Full-bleed edge-to-edge mosaic grid (zero outer border/padding around tiles)
 const COLS = 118;
@@ -450,11 +458,15 @@ ${cssOceanBg}${cssOceanFg}${cssDolphinBg}${cssDolphinFg}
 @media (prefers-reduced-motion:reduce){.s{animation:none}}
 </style><g class="g" clip-path="url(#${clipId})"><rect width="${W}" height="${H}" fill="${theme.gutterBg}"/><g>${staticTilesSvg}${staticOceanText}</g><g class="s">${framesSvg}</g></g></svg>`;
 
-  const outPath = join(ASSETS, `ocean-${themeName}.svg`);
+  const hash8 = createHash("sha256").update(svg).digest("hex").slice(0, 8);
+  const fileName = `ocean-${themeName}.${hash8}.svg`;
+  const outPath = join(ASSETS, fileName);
   writeFileSync(outPath, svg, "utf8");
   const kb = (Buffer.byteLength(svg, "utf8") / 1024).toFixed(1);
   console.log(`Wrote ${outPath} (${kb} KB)`);
+  return fileName;
 }
 
-renderTheme("light");
-renderTheme("dark");
+const lightFile = renderTheme("light");
+const darkFile = renderTheme("dark");
+console.log(`README srcset: ./assets/${darkFile} | ./assets/${lightFile}`);
