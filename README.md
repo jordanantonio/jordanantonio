@@ -1,16 +1,13 @@
-## Hi there 👋
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/ocean-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/ocean-light.svg">
+  <img src="./assets/ocean-light.svg" width="100%" alt="Two glowing white ASCII dolphins circling through a tiled blue ocean. Jordan Antonio, Edmonton. I build software and design products. Studying Computing Science at the University of Alberta.">
+</picture>
 
-<!--
-**jordanantonio/jordanantonio** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<p align="center"><a href="https://www.jordanantonio.com/">my work</a> &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/jordan-antonio/">linkedin</a></p>
 
-Here are some ideas to get you started:
+### projects
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+- **wristband** — an iOS app for logging the concerts you’ve been to and rating each show
+- **muuse** — a place to save inspiration
+- **koba** — an assistant for shared experiences in iMessage
