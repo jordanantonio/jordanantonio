@@ -8,6 +8,7 @@
 
 ### jordan antonio
 
-<sub>product developer & designer<br>studying computing science at the university of alberta</sub>
+product developer & designer<br>
+studying computing science at the university of alberta
 
-<sub>[portfolio](https://www.jordanantonio.com/) &nbsp;·&nbsp; [x](https://x.com/jordanantonio_1) &nbsp;·&nbsp; [linkedin](https://www.linkedin.com/in/jordan-antonio/)</sub>
+[portfolio](https://www.jordanantonio.com/) &nbsp;·&nbsp; [x](https://x.com/jordanantonio_1) &nbsp;·&nbsp; [linkedin](https://www.linkedin.com/in/jordan-antonio/)
