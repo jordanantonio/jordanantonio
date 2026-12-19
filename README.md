@@ -1,16 +1,13 @@
-## Hi there 👋
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/ocean-dark.81c38450.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/ocean-light.aa86299c.svg">
+  <img src="./assets/ocean-light.aa86299c.svg" width="100%" alt="Two glowing white ASCII dolphins circling through a tiled blue ocean.">
+</picture>
 
-<!--
-**jordanantonio/jordanantonio** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<br>
 
-Here are some ideas to get you started:
+### jordan antonio
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<sub>product developer & designer<br>studying computing science at the university of alberta</sub>
+
+<sub>[portfolio](https://www.jordanantonio.com/) &nbsp;·&nbsp; [x](https://x.com/jordanantonio_1) &nbsp;·&nbsp; [linkedin](https://www.linkedin.com/in/jordan-antonio/)</sub>
