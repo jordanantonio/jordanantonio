@@ -4,9 +4,9 @@
   <img src="./assets/ocean-light.aa86299c.svg" width="100%" alt="Two glowing white ASCII dolphins circling through a tiled blue ocean.">
 </picture>
 
-### jordan antonio
+**jordan antonio**
 
 product developer & designer<br>
-<sub>studying computing science at the university of alberta</sub>
+studying computing science at the university of alberta
 
 [portfolio](https://www.jordanantonio.com/) &nbsp;·&nbsp; [x](https://x.com/jordanantonio_1) &nbsp;·&nbsp; [linkedin](https://www.linkedin.com/in/jordan-antonio/)
