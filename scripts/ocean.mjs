@@ -1,6 +1,6 @@
 // Generates assets/ocean-light.svg and assets/ocean-dark.svg
-// Tiled ASCII mosaic ocean scene (inspired by unvalley/ascii-sky) with luminous white
-// ASCII dolphins circling underwater in a seamless CSS-animated SVG card (846x420).
+// Full-bleed tiled ASCII mosaic ocean scene (inspired by unvalley/ascii-sky) with
+// luminous white ASCII dolphins circling underwater in a seamless CSS-animated SVG.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -10,32 +10,25 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ASSETS = join(ROOT, "assets");
 mkdirSync(ASSETS, { recursive: true });
 
-// Card dimensions matching hridaya423/hridaya423 koi.svg (846x420)
-const W = 846;
-const H = 420;
-const BOX_X = 17.4;
-const BOX_Y = 14;
-const BOX_W = 811.2;
-const BOX_H = 296;
-
-// Mosaic tile grid: every cell has its own colored tile background + 1.1px separation
-const COLS = 110;
-const ROWS = 28;
-const CW = 7.2; // cell pitch X (5.4px glyph + 1.8px letter-spacing = exact 7.2px!)
+// Full-bleed edge-to-edge mosaic grid (zero outer border/padding around tiles)
+const COLS = 118;
+const ROWS = 30;
+const CW = 7.2; // cell pitch X (5.4px glyph + 1.8px letter-spacing = exact 7.2px)
 const CH = 10.2; // cell pitch Y
-const GAP = 1.1; // visible separation between every tile
+const GAP = 1.1; // clean separation between tiles
 const TW = +(CW - GAP).toFixed(2); // 6.1
 const TH = +(CH - GAP).toFixed(2); // 9.1
 const FONT = 9;
 
-const GRID_W = COLS * CW; // 792
-const GRID_H = ROWS * CH; // 285.6
-const PX = +((W - GRID_W) / 2).toFixed(1); // 27.0
-const PY = +(BOX_Y + (BOX_H - GRID_H) / 2).toFixed(1); // 19.2
+// Exact flush dimensions so first tile starts at 0 and last tile ends flush at W / H
+const W = +(COLS * CW - GAP).toFixed(1); // 848.5
+const H = +(ROWS * CH - GAP).toFixed(1); // 304.9
+const GRID_W = COLS * CW;
+const GRID_H = ROWS * CH;
 
 const FRAMES = 48;
 const DT = 0.16; // 7.68s seamless loop
-const STRIDE = 320;
+const STRIDE = 340;
 const DURATION = +(FRAMES * DT).toFixed(2);
 
 function hash(x, y, seed = 17) {
@@ -56,8 +49,8 @@ function clamp(v, lo, hi) {
 }
 
 // ---------- Elliptical swimming track for two circling dolphins ----------
-const CX = GRID_W / 2;
-const CY = GRID_H / 2 + 1;
+const CX = W / 2;
+const CY = H / 2;
 const TRACK_N = 1200;
 const TRACK_X = new Float64Array(TRACK_N + 1);
 const TRACK_Y = new Float64Array(TRACK_N + 1);
@@ -65,9 +58,8 @@ const TRACK_S = new Float64Array(TRACK_N + 1);
 
 for (let i = 0; i <= TRACK_N; i++) {
   const a = (i / TRACK_N) * Math.PI * 2;
-  // Wide graceful elliptical loop
-  TRACK_X[i] = CX + 224 * Math.cos(a);
-  TRACK_Y[i] = CY + 78 * Math.sin(a);
+  TRACK_X[i] = CX + 240 * Math.cos(a);
+  TRACK_Y[i] = CY + 86 * Math.sin(a);
   if (i > 0) {
     const dx = TRACK_X[i] - TRACK_X[i - 1];
     const dy = TRACK_Y[i] - TRACK_Y[i - 1];
@@ -94,15 +86,15 @@ function onTrack(s) {
   ];
 }
 
-// Build a dolphin spine (36 segments from snout u=0 to tail fluke u=1.15)
-const DOLPHIN_LEN = 196;
-const DOLPHIN_R = 25;
+// Dolphin geometry
+const DOLPHIN_LEN = 204;
+const DOLPHIN_R = 26;
 const SPINE_PTS = 36;
-const BEATS = 6; // integer beats per orbit -> 100% seamless loop
+const BEATS = 6;
 
 function buildSpine(phase, t) {
   const pts = [];
-  const headS = (phase - t) * TRACK_LEN; // counter-clockwise: top swims left, bottom swims right
+  const headS = (phase - t) * TRACK_LEN;
   for (let i = 0; i < SPINE_PTS; i++) {
     const u = (i / (SPINE_PTS - 1)) * 1.15;
     const s = headS + u * DOLPHIN_LEN;
@@ -114,12 +106,10 @@ function buildSpine(phase, t) {
     fx /= fl;
     fy /= fl;
 
-    // Outward (dorsal/back) normal
     const nx = fy;
     const ny = -fx;
 
-    // Gentle dorso-ventral dolphin tail undulation
-    const wiggle = 6.2 * Math.pow(0.08 + u, 2.0) * Math.sin(2 * Math.PI * (BEATS * t - 0.85 * u));
+    const wiggle = 6.4 * Math.pow(0.08 + u, 2.0) * Math.sin(2 * Math.PI * (BEATS * t - 0.85 * u));
     pts.push({
       u,
       x: px + nx * wiggle,
@@ -129,7 +119,6 @@ function buildSpine(phase, t) {
   return pts;
 }
 
-// Evaluate dolphin silhouette at point (x, y)
 function evalDolphin(x, y, spine) {
   let minD2 = 1e9;
   let bestI = 0;
@@ -164,7 +153,6 @@ function evalDolphin(x, y, spine) {
   const b = spine[bestI + 1];
   const u = a.u + bestK * (b.u - a.u);
 
-  // Reject points far beyond the snout or tail tips so there are never stray dots
   if (bestI === 0 && bestK === 0 && minD2 > (DOLPHIN_R * 0.45) ** 2) return null;
   if (bestI === spine.length - 2 && bestK === 1 && minD2 > (DOLPHIN_R * 1.15) ** 2) return null;
 
@@ -174,31 +162,26 @@ function evalDolphin(x, y, spine) {
   const segLen = Math.hypot(bestSegX, bestSegY) || 1;
   const tx = bestSegX / segLen;
   const ty = bestSegY / segLen;
-  // Outward (dorsal) normal
   const nx = -ty;
   const ny = tx;
 
   const ox = x - cx;
   const oy = y - cy;
-  const v = ox * nx + oy * ny; // +v = dorsal (back), -v = ventral (belly)
+  const v = ox * nx + oy * ny;
 
-  // 1. Classic bottlenose dolphin profile: short beak -> rounded melon -> full torso -> sleek tail stock
   let topR = 0;
   let botR = 0;
   if (u >= 0 && u <= 1.0) {
     if (u < 0.085) {
-      // Short tapered rostrum / beak
       const p = u / 0.085;
       topR = DOLPHIN_R * (0.08 + 0.16 * Math.pow(p, 0.9));
       botR = DOLPHIN_R * (0.08 + 0.14 * Math.pow(p, 0.9));
     } else if (u < 0.23) {
-      // Rounded melon forehead rising smoothly
       const p = (u - 0.085) / 0.145;
       const s = p * p * (3 - 2 * p);
       topR = DOLPHIN_R * (0.24 + 0.72 * s);
       botR = DOLPHIN_R * (0.22 + 0.50 * s);
     } else {
-      // Streamlined torso tapering cleanly to tail peduncle
       const p = (u - 0.23) / 0.77;
       topR = DOLPHIN_R * (0.96 * Math.pow(1 - p * 0.80, 1.12) + 0.08 * Math.sin(p * Math.PI));
       botR = DOLPHIN_R * (0.72 * Math.pow(1 - p * 0.81, 1.08) + 0.08 * Math.sin(p * Math.PI));
@@ -207,7 +190,6 @@ function evalDolphin(x, y, spine) {
 
   const inBody = u >= 0 && u <= 0.99 && v <= topR && v >= -botR;
 
-  // 2. Tall, bold, swept-back (falcate) dorsal fin on +v side (iconic dolphin silhouette!)
   let inDorsal = false;
   if (v > topR * 0.6 && u > 0.30 && u < 0.74) {
     const h = (v - topR * 0.72) / (DOLPHIN_R * 1.65);
@@ -218,7 +200,6 @@ function evalDolphin(x, y, spine) {
     }
   }
 
-  // 3. Swept-back pectoral flipper on -v side
   let inPect = false;
   if (v < -botR * 0.55 && u > 0.22 && u < 0.56) {
     const h = (-v - botR * 0.65) / (DOLPHIN_R * 1.02);
@@ -229,7 +210,6 @@ function evalDolphin(x, y, spine) {
     }
   }
 
-  // 4. Clean forked crescent tail fluke at u in [0.92, 1.15]
   let inFluke = false;
   if (u > 0.91 && u <= 1.15) {
     const p = (u - 0.91) / 0.24;
@@ -255,7 +235,6 @@ function evalDolphin(x, y, spine) {
     return { kind: "dolphin", brightness: clamp(brightness, 0.15, 1) };
   }
 
-  // Soft 1-cell luminous underwater halo around the body
   const haloMargin = 4.6;
   if (u >= 0.0 && u <= 1.0 && v <= topR + haloMargin && v >= -(botR + haloMargin)) {
     return { kind: "halo", brightness: 0.25 };
@@ -264,17 +243,8 @@ function evalDolphin(x, y, spine) {
   return null;
 }
 
-// ---------- Themes ----------
-// Key aesthetic trick (like unvalley/ascii-sky):
-// Tile backgrounds carry the luminous gradient wash, while the ASCII glyphs sit crisply on top
-// with high contrast so every character reads clearly inside its separated tile!
 const THEMES = {
   light: {
-    cardBg: "#ffffff",
-    cardStroke: "#d0d7de",
-    divider: "#d8dee4",
-    title: "#1f2328",
-    dim: "#656d76",
     gutterBg: "#1b466e",
     oceanTile: [
       "#183e63", "#1f4c78", "#275b8c", "#326da3",
@@ -284,16 +254,10 @@ const THEMES = {
       "#2e5e8a", "#3a6e9e", "#4881b5", "#5a96cc",
       "#70ade0", "#8bc3f0", "#aad6f7", "#cce9ff",
     ],
-    // Translucent ice-blue -> glowing white tiles, with crisp white & bright ivory ASCII glyphs!
     dolphinTile: ["#6fa6d4", "#9cc5e8", "#c8e2f7", "#e8f3fc"],
     dolphinGlyph: ["#d8eeff", "#ffffff", "#ffffff", "#4a78a8"],
   },
   dark: {
-    cardBg: "#0d1117",
-    cardStroke: "#21262d",
-    divider: "#21262d",
-    title: "#e6edf3",
-    dim: "#7d8590",
     gutterBg: "#060c17",
     oceanTile: [
       "#0a1526", "#0e1d33", "#132642", "#193254",
@@ -303,7 +267,6 @@ const THEMES = {
       "#182c4a", "#20395e", "#2b4b78", "#385f94",
       "#4874b0", "#5d8bc7", "#77a5de", "#99c1f0",
     ],
-    // Glowing silver-blue -> warm luminous white tiles, with crisp glowing ASCII characters inside!
     dolphinTile: ["#3c618c", "#6c92bd", "#b3cde8", "#eef5fc"],
     dolphinGlyph: ["#cde3fa", "#ffffff", "#ffffff", "#325885"],
   },
@@ -313,7 +276,6 @@ function oceanField(c, r) {
   const nx = c / COLS;
   const ny = r / ROWS;
   let light = 0.78 * (1 - Math.pow(ny, 0.9)) + 0.14;
-  // Diagonal sunbeams from upper-right (matching reference image!)
   const rayCoord = nx * 5.2 - ny * 2.4;
   const ray1 = 0.5 + 0.5 * Math.sin(rayCoord * 2.1 + 0.6);
   const ray2 = 0.5 + 0.5 * Math.sin(rayCoord * 4.3 - 1.1);
@@ -326,7 +288,6 @@ function tilePathCmd(x, y) {
   return `M${x} ${y}h${TW}v${TH}h-${TW}z`;
 }
 
-// Group contiguous glyphs of the same class on a row using letter-spacing (1.8px + 5.4px = 7.2px pitch!)
 function emitTiledRowRuns(cells, yText) {
   let out = "";
   let c = 0;
@@ -358,8 +319,7 @@ function emitTiledRowRuns(cells, yText) {
         break;
       }
     }
-    // Left edge of first glyph inside its 6.1px tile: (6.1 - 5.4) / 2 = 0.35px
-    const x = +(PX + startCol * CW + 0.35).toFixed(1);
+    const x = +(startCol * CW + 0.35).toFixed(1);
     out += `<text x="${x}" y="${yText}" class="${cls}">${escapeXml(run)}</text>`;
   }
   return out;
@@ -370,12 +330,11 @@ function renderTheme(themeName) {
   const OCEAN_GLYPHS = " .:-~=+*";
   const DOLPHIN_GLYPHS = ".:-=+*#%@";
 
-  // 1. Static ocean mosaic tiles + static ocean glyphs
   const oceanTilePaths = Array.from({ length: 8 }, () => []);
   let staticOceanText = "";
 
   for (let r = 0; r < ROWS; r++) {
-    const yTile = +(PY + r * CH).toFixed(1);
+    const yTile = +(r * CH).toFixed(1);
     const yText = +(yTile + TH - 1.5).toFixed(1);
     const rowGlyphs = new Array(COLS).fill(null);
 
@@ -383,7 +342,7 @@ function renderTheme(themeName) {
       const val = oceanField(col, r);
       const jitter = (hash(col, r, 13) - 0.5) * 0.09;
       const lvl = clamp(Math.floor((val + jitter) * 8), 0, 7);
-      const xTile = +(PX + col * CW).toFixed(1);
+      const xTile = +(col * CW).toFixed(1);
       oceanTilePaths[lvl].push(tilePathCmd(xTile, yTile));
 
       const gHash = hash(col, r, 37);
@@ -404,7 +363,6 @@ function renderTheme(themeName) {
     .map((cmds, lvl) => (cmds.length ? `<path class="ob${lvl}" d="${cmds.join("")}"/>` : ""))
     .join("");
 
-  // 2. Animated frames: two circling luminous white ASCII dolphins + caustic shimmer
   let framesSvg = "";
   const DOLPHINS = [{ phase: 0.0 }, { phase: 0.5 }];
 
@@ -418,14 +376,14 @@ function renderTheme(themeName) {
     let frameText = "";
 
     for (let r = 0; r < ROWS; r++) {
-      const yTile = +(PY + r * CH).toFixed(1);
+      const yTile = +(r * CH).toFixed(1);
       const yText = +(yTile + TH - 1.5).toFixed(1);
       const cy = (r + 0.5) * CH;
       const rowGlyphs = new Array(COLS).fill(null);
 
       for (let col = 0; col < COLS; col++) {
         const cx = (col + 0.5) * CW;
-        const xTile = +(PX + col * CW).toFixed(1);
+        const xTile = +(col * CW).toFixed(1);
 
         let best = null;
         for (let d = 0; d < spines.length; d++) {
@@ -484,22 +442,13 @@ function renderTheme(themeName) {
   const totalShift = FRAMES * STRIDE;
   const clipId = `ocean-${themeName}`;
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Two glowing white ASCII dolphins circling through a tiled blue ocean. Jordan Antonio, Edmonton. I build software and design products. Studying Computing Science at the University of Alberta."><title>Jordan Antonio</title><defs><clipPath id="${clipId}"><rect x="${BOX_X}" y="${BOX_Y}" width="${BOX_W}" height="${BOX_H}" rx="8"/></clipPath></defs><style>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Two glowing white ASCII dolphins circling through a tiled blue ocean."><title>Jordan Antonio</title><defs><clipPath id="${clipId}"><rect width="${W}" height="${H}" rx="10"/></clipPath></defs><style>
 .g text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:${FONT}px;letter-spacing:1.8px;white-space:pre}
-.hd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:15px;font-weight:600;fill:${theme.title}}
-.sub{font-weight:400;fill:${theme.dim}}
-.bio{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12.5px;fill:${theme.title}}
 ${cssOceanBg}${cssOceanFg}${cssDolphinBg}${cssDolphinFg}
 .s{animation:k ${DURATION}s steps(${FRAMES},end) infinite}
 @keyframes k{to{transform:translateY(-${totalShift}px)}}
 @media (prefers-reduced-motion:reduce){.s{animation:none}}
-</style><rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${theme.cardBg}" stroke="${theme.cardStroke}"/>
-<rect x="${BOX_X}" y="${BOX_Y}" width="${BOX_W}" height="${BOX_H}" rx="8" fill="${theme.gutterBg}"/>
-<g class="g" clip-path="url(#${clipId})"><g>${staticTilesSvg}${staticOceanText}</g><g class="s">${framesSvg}</g></g>
-<line x1="27.4" x2="818.6" y1="324" y2="324" stroke="${theme.divider}"/>
-<text x="27.4" y="354" class="hd">jordan antonio<tspan class="sub">  ·  edmonton</tspan></text>
-<text x="27.4" y="384" class="bio">i build software and design products. studying computing science at the</text>
-<text x="27.4" y="403" class="bio">university of alberta.</text></svg>`;
+</style><g class="g" clip-path="url(#${clipId})"><rect width="${W}" height="${H}" fill="${theme.gutterBg}"/><g>${staticTilesSvg}${staticOceanText}</g><g class="s">${framesSvg}</g></g></svg>`;
 
   const outPath = join(ASSETS, `ocean-${themeName}.svg`);
   writeFileSync(outPath, svg, "utf8");
